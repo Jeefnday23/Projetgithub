@@ -1,0 +1,362 @@
+<html>
+<head>
+<title>GestionOuvriers.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+.s5 { color: #2aacb8;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+GestionOuvriers.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.</span><span class="s1">table</span><span class="s2">.</span><span class="s1">DefaultTableModel</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">io</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.*;</span>
+
+<span class="s0">public class </span><span class="s1">GestionOuvriers </span><span class="s2">{</span>
+
+    <span class="s3">// Persistance : nom du fichier</span>
+    <span class="s0">private static final </span><span class="s1">String STORAGE_FILE </span><span class="s2">= </span><span class="s4">&quot;ouvriers.dat&quot;</span><span class="s2">;</span>
+
+    <span class="s3">// Modèle en mémoire</span>
+    <span class="s0">private </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Ouvrier</span><span class="s2">&gt; </span><span class="s1">ouvriers</span><span class="s2">;</span>
+
+    <span class="s3">// Composants Swing</span>
+    <span class="s0">private </span><span class="s1">JFrame frame</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">JTable table</span><span class="s2">;</span>
+
+    <span class="s3">// Champs du formulaire</span>
+    <span class="s0">private </span><span class="s1">JTextField tfNom</span><span class="s2">, </span><span class="s1">tfMatricule</span><span class="s2">, </span><span class="s1">tfSalaire</span><span class="s2">, </span><span class="s1">tfDureeContrat</span><span class="s2">, </span><span class="s1">tfSpecifique</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">JComboBox</span><span class="s2">&lt;</span><span class="s1">String</span><span class="s2">&gt; </span><span class="s1">cbType</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">JTextField tfRecherche</span><span class="s2">;</span>
+
+    <span class="s0">public </span><span class="s1">GestionOuvriers</span><span class="s2">() {</span>
+        <span class="s1">ouvriers </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ArrayList</span><span class="s2">&lt;&gt;();</span>
+        <span class="s1">createAndShowGUI</span><span class="s2">();</span>
+        <span class="s1">loadFromFile</span><span class="s2">(); </span><span class="s3">// charge automatiquement si le fichier existe</span>
+        <span class="s1">refreshTable</span><span class="s2">();</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">createAndShowGUI</span><span class="s2">() {</span>
+        <span class="s1">frame </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JFrame</span><span class="s2">(</span><span class="s4">&quot;Gestion des ouvriers - Mini projet&quot;</span><span class="s2">);</span>
+        <span class="s1">frame</span><span class="s2">.</span><span class="s1">setDefaultCloseOperation</span><span class="s2">(</span><span class="s1">JFrame</span><span class="s2">.</span><span class="s1">EXIT_ON_CLOSE</span><span class="s2">);</span>
+        <span class="s1">frame</span><span class="s2">.</span><span class="s1">setSize</span><span class="s2">(</span><span class="s5">900</span><span class="s2">, </span><span class="s5">520</span><span class="s2">);</span>
+        <span class="s1">frame</span><span class="s2">.</span><span class="s1">setLocationRelativeTo</span><span class="s2">(</span><span class="s0">null</span><span class="s2">);</span>
+
+        <span class="s1">JPanel main </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BorderLayout</span><span class="s2">(</span><span class="s5">8</span><span class="s2">,</span><span class="s5">8</span><span class="s2">));</span>
+        <span class="s1">main</span><span class="s2">.</span><span class="s1">setBorder</span><span class="s2">(</span><span class="s1">BorderFactory</span><span class="s2">.</span><span class="s1">createEmptyBorder</span><span class="s2">(</span><span class="s5">8</span><span class="s2">,</span><span class="s5">8</span><span class="s2">,</span><span class="s5">8</span><span class="s2">,</span><span class="s5">8</span><span class="s2">));</span>
+        <span class="s1">frame</span><span class="s2">.</span><span class="s1">setContentPane</span><span class="s2">(</span><span class="s1">main</span><span class="s2">);</span>
+
+        <span class="s3">// ---- Left: form ----</span>
+        <span class="s1">JPanel left </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">();</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">setLayout</span><span class="s2">(</span><span class="s0">new </span><span class="s1">BoxLayout</span><span class="s2">(</span><span class="s1">left</span><span class="s2">, </span><span class="s1">BoxLayout</span><span class="s2">.</span><span class="s1">Y_AXIS</span><span class="s2">));</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">setPreferredSize</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Dimension</span><span class="s2">(</span><span class="s5">320</span><span class="s2">, </span><span class="s5">0</span><span class="s2">));</span>
+
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Formulaire Ouvrier&quot;</span><span class="s2">));</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">Box</span><span class="s2">.</span><span class="s1">createVerticalStrut</span><span class="s2">(</span><span class="s5">6</span><span class="s2">));</span>
+
+        <span class="s1">tfNom </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">tfMatricule </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">tfSalaire </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">tfDureeContrat </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">tfSpecifique </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+
+        <span class="s1">cbType </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JComboBox</span><span class="s2">&lt;&gt;(</span><span class="s0">new </span><span class="s1">String</span><span class="s2">[] {</span><span class="s4">&quot;Macon&quot;</span><span class="s2">, </span><span class="s4">&quot;Menuisier&quot;</span><span class="s2">, </span><span class="s4">&quot;Electricien&quot;</span><span class="s2">, </span><span class="s4">&quot;Plombier&quot;</span><span class="s2">});</span>
+        <span class="s1">cbType</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; updateLabelSpecifique</span><span class="s2">());</span>
+
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Nom :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfNom</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Matricule (entier) :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfMatricule</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Salaire (double) :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfSalaire</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Duree contrat (mois) :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfDureeContrat</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Spécialité :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">cbType</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s1">getLabelSpecifiqueForType</span><span class="s2">((</span><span class="s1">String</span><span class="s2">) </span><span class="s1">Objects</span><span class="s2">.</span><span class="s1">requireNonNull</span><span class="s2">(</span><span class="s1">cbType</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">())) + </span><span class="s4">&quot; :&quot;</span><span class="s2">)); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfSpecifique</span><span class="s2">);</span>
+
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">Box</span><span class="s2">.</span><span class="s1">createVerticalStrut</span><span class="s2">(</span><span class="s5">8</span><span class="s2">));</span>
+
+        <span class="s1">JPanel btnPanel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JPanel</span><span class="s2">(</span><span class="s0">new </span><span class="s1">GridLayout</span><span class="s2">(</span><span class="s5">1</span><span class="s2">,</span><span class="s5">3</span><span class="s2">,</span><span class="s5">4</span><span class="s2">,</span><span class="s5">4</span><span class="s2">));</span>
+        <span class="s1">JButton btnAjouter </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Ajouter&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton btnModifier </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Modifier&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton btnSupprimer </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Supprimer&quot;</span><span class="s2">);</span>
+
+        <span class="s1">btnPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnAjouter</span><span class="s2">); </span><span class="s1">btnPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnModifier</span><span class="s2">); </span><span class="s1">btnPanel</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnSupprimer</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnPanel</span><span class="s2">);</span>
+
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">Box</span><span class="s2">.</span><span class="s1">createVerticalStrut</span><span class="s2">(</span><span class="s5">8</span><span class="s2">));</span>
+        <span class="s1">JButton btnSave </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Sauvegarder&quot;</span><span class="s2">);</span>
+        <span class="s1">JButton btnLoad </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Charger&quot;</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnSave</span><span class="s2">); </span><span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnLoad</span><span class="s2">);</span>
+
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">Box</span><span class="s2">.</span><span class="s1">createVerticalStrut</span><span class="s2">(</span><span class="s5">12</span><span class="s2">));</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s0">new </span><span class="s1">JLabel</span><span class="s2">(</span><span class="s4">&quot;Rechercher par nom ou matricule :&quot;</span><span class="s2">));</span>
+        <span class="s1">tfRecherche </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTextField</span><span class="s2">();</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">tfRecherche</span><span class="s2">);</span>
+        <span class="s1">JButton btnRecherche </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Rechercher&quot;</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnRecherche</span><span class="s2">);</span>
+        <span class="s1">JButton btnReset </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JButton</span><span class="s2">(</span><span class="s4">&quot;Réinitialiser&quot;</span><span class="s2">);</span>
+        <span class="s1">left</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">btnReset</span><span class="s2">);</span>
+
+        <span class="s1">main</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">left</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">WEST</span><span class="s2">);</span>
+
+        <span class="s3">// ---- Right: table ----</span>
+        <span class="s1">String</span><span class="s2">[] </span><span class="s1">cols </span><span class="s2">= {</span><span class="s4">&quot;Matricule&quot;</span><span class="s2">, </span><span class="s4">&quot;Nom&quot;</span><span class="s2">, </span><span class="s4">&quot;Spécialité&quot;</span><span class="s2">, </span><span class="s4">&quot;Salaire&quot;</span><span class="s2">, </span><span class="s4">&quot;Duree (mois)&quot;</span><span class="s2">, </span><span class="s4">&quot;Attribut spécifique&quot;</span><span class="s2">};</span>
+        <span class="s1">DefaultTableModel tableModel </span><span class="s2">= </span><span class="s0">new </span><span class="s1">DefaultTableModel</span><span class="s2">(</span><span class="s1">cols</span><span class="s2">, </span><span class="s5">0</span><span class="s2">) {</span>
+            <span class="s1">@Override</span>
+            <span class="s0">public boolean </span><span class="s1">isCellEditable</span><span class="s2">(</span><span class="s0">int </span><span class="s1">row</span><span class="s2">, </span><span class="s0">int </span><span class="s1">col</span><span class="s2">) {</span>
+                <span class="s0">return false</span><span class="s2">;</span>
+            <span class="s2">}</span>
+        <span class="s2">};</span>
+        <span class="s1">table </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JTable</span><span class="s2">(</span><span class="s1">tableModel</span><span class="s2">);</span>
+        <span class="s1">JScrollPane sp </span><span class="s2">= </span><span class="s0">new </span><span class="s1">JScrollPane</span><span class="s2">(</span><span class="s1">table</span><span class="s2">);</span>
+        <span class="s1">main</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">sp</span><span class="s2">, </span><span class="s1">BorderLayout</span><span class="s2">.</span><span class="s1">CENTER</span><span class="s2">);</span>
+
+        <span class="s3">// ---- Actions ----</span>
+        <span class="s1">btnAjouter</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; ajouterOuvrier</span><span class="s2">());</span>
+        <span class="s1">btnModifier</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; modifierOuvrier</span><span class="s2">());</span>
+        <span class="s1">btnSupprimer</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; supprimerOuvrier</span><span class="s2">());</span>
+        <span class="s1">btnSave</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; saveToFile</span><span class="s2">());</span>
+        <span class="s1">btnLoad</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; </span><span class="s2">{ </span><span class="s1">loadFromFile</span><span class="s2">(); </span><span class="s1">refreshTable</span><span class="s2">(); });</span>
+        <span class="s1">btnRecherche</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; rechercher</span><span class="s2">());</span>
+        <span class="s1">btnReset</span><span class="s2">.</span><span class="s1">addActionListener</span><span class="s2">(</span><span class="s1">_ -&gt; </span><span class="s2">{ </span><span class="s1">tfRecherche</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">); </span><span class="s1">refreshTable</span><span class="s2">(); });</span>
+
+        <span class="s3">// Double-clic sur table -&gt; remplir le formulaire pour édition</span>
+        <span class="s1">table</span><span class="s2">.</span><span class="s1">addMouseListener</span><span class="s2">(</span><span class="s0">new </span><span class="s1">MouseAdapter</span><span class="s2">() {</span>
+            <span class="s0">public void </span><span class="s1">mouseClicked</span><span class="s2">(</span><span class="s1">MouseEvent e</span><span class="s2">) {</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">e</span><span class="s2">.</span><span class="s1">getClickCount</span><span class="s2">() == </span><span class="s5">2</span><span class="s2">) </span><span class="s1">remplirFormDepuisSelection</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">});</span>
+
+        <span class="s1">frame</span><span class="s2">.</span><span class="s1">setVisible</span><span class="s2">(</span><span class="s0">true</span><span class="s2">);</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">updateLabelSpecifique</span><span class="s2">() {</span>
+        <span class="s1">String labelText </span><span class="s2">= </span><span class="s1">getLabelSpecifiqueForType</span><span class="s2">((</span><span class="s1">String</span><span class="s2">) </span><span class="s1">Objects</span><span class="s2">.</span><span class="s1">requireNonNull</span><span class="s2">(</span><span class="s1">cbType</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">())) + </span><span class="s4">&quot; :&quot;</span><span class="s2">;</span>
+        <span class="s1">tfSpecifique</span><span class="s2">.</span><span class="s1">setToolTipText</span><span class="s2">(</span><span class="s1">labelText</span><span class="s2">);</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private </span><span class="s1">String getLabelSpecifiqueForType</span><span class="s2">(</span><span class="s1">String type</span><span class="s2">) {</span>
+        <span class="s0">return switch </span><span class="s2">(</span><span class="s1">type</span><span class="s2">) {</span>
+            <span class="s0">case </span><span class="s4">&quot;Macon&quot; </span><span class="s1">-&gt; </span><span class="s4">&quot;Taux horaire&quot;</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s4">&quot;Menuisier&quot; </span><span class="s1">-&gt; </span><span class="s4">&quot;Type de bois&quot;</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s4">&quot;Electricien&quot; </span><span class="s1">-&gt; </span><span class="s4">&quot;Niveau tension&quot;</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s4">&quot;Plombier&quot; </span><span class="s1">-&gt; </span><span class="s4">&quot;Zone intervention&quot;</span><span class="s2">;</span>
+            <span class="s0">default </span><span class="s1">-&gt; </span><span class="s4">&quot;Attribut&quot;</span><span class="s2">;</span>
+        <span class="s2">};</span>
+    <span class="s2">}</span>
+
+    <span class="s3">/* ======================= 
+       OPERATIONS CRUD 
+       ======================= */</span>
+
+    <span class="s0">private void </span><span class="s1">ajouterOuvrier</span><span class="s2">() {</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">String nom </span><span class="s2">= </span><span class="s1">tfNom</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+            <span class="s0">int </span><span class="s1">matricule </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">tfMatricule</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s0">double </span><span class="s1">salaire </span><span class="s2">= </span><span class="s1">Double</span><span class="s2">.</span><span class="s1">parseDouble</span><span class="s2">(</span><span class="s1">tfSalaire</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s0">int </span><span class="s1">duree </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">tfDureeContrat</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s1">String type </span><span class="s2">= (</span><span class="s1">String</span><span class="s2">) </span><span class="s1">cbType</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">();</span>
+            <span class="s1">String spec </span><span class="s2">= </span><span class="s1">tfSpecifique</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">nom</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) { </span><span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Le nom est requis.&quot;</span><span class="s2">); </span><span class="s0">return</span><span class="s2">; }</span>
+
+            <span class="s3">// vérifier unicité matricule</span>
+            <span class="s0">for </span><span class="s2">(</span><span class="s1">Ouvrier o </span><span class="s2">: </span><span class="s1">ouvriers</span><span class="s2">) {</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">() == </span><span class="s1">matricule</span><span class="s2">) {</span>
+                    <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Un ouvrier avec ce matricule existe déjà.&quot;</span><span class="s2">);</span>
+                    <span class="s0">return</span><span class="s2">;</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+
+            <span class="s0">assert </span><span class="s1">type </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">;</span>
+            <span class="s1">Ouvrier o </span><span class="s2">= </span><span class="s1">createOuvrierFromFields</span><span class="s2">(</span><span class="s1">type</span><span class="s2">, </span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">spec</span><span class="s2">);</span>
+            <span class="s1">ouvriers</span><span class="s2">.</span><span class="s1">add</span><span class="s2">(</span><span class="s1">o</span><span class="s2">);</span>
+            <span class="s1">refreshTable</span><span class="s2">();</span>
+            <span class="s1">clearForm</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException ex</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Matricule, salaire et durée doivent être des nombres valides.&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception ex</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Erreur lors de l'ajout : &quot; </span><span class="s2">+ </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">modifierOuvrier</span><span class="s2">() {</span>
+        <span class="s0">int </span><span class="s1">row </span><span class="s2">= </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">row </span><span class="s2">== -</span><span class="s5">1</span><span class="s2">) { </span><span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Sélectionne d'abord l'ouvrier à modifier (clic sur la ligne).&quot;</span><span class="s2">); </span><span class="s0">return</span><span class="s2">; }</span>
+
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">String nom </span><span class="s2">= </span><span class="s1">tfNom</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+            <span class="s0">int </span><span class="s1">matricule </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">tfMatricule</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s0">double </span><span class="s1">salaire </span><span class="s2">= </span><span class="s1">Double</span><span class="s2">.</span><span class="s1">parseDouble</span><span class="s2">(</span><span class="s1">tfSalaire</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s0">int </span><span class="s1">duree </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">tfDureeContrat</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">());</span>
+            <span class="s1">String type </span><span class="s2">= (</span><span class="s1">String</span><span class="s2">) </span><span class="s1">cbType</span><span class="s2">.</span><span class="s1">getSelectedItem</span><span class="s2">();</span>
+            <span class="s1">String spec </span><span class="s2">= </span><span class="s1">tfSpecifique</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">();</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">nom</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) { </span><span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Le nom est requis.&quot;</span><span class="s2">); </span><span class="s0">return</span><span class="s2">; }</span>
+
+            <span class="s1">Ouvrier original </span><span class="s2">= </span><span class="s1">ouvriers</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">row</span><span class="s2">);</span>
+
+            <span class="s3">// Si l'utilisateur change de matricule, vérifier unicité</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">matricule </span><span class="s2">!= </span><span class="s1">original</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">()) {</span>
+                <span class="s0">for </span><span class="s2">(</span><span class="s1">Ouvrier o </span><span class="s2">: </span><span class="s1">ouvriers</span><span class="s2">) </span><span class="s0">if </span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">() == </span><span class="s1">matricule</span><span class="s2">) {</span>
+                    <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Un autre ouvrier utilise déjà ce matricule.&quot;</span><span class="s2">);</span>
+                    <span class="s0">return</span><span class="s2">;</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// Si le type change, remplacer l'objet</span>
+            <span class="s0">if </span><span class="s2">(!</span><span class="s1">original</span><span class="s2">.</span><span class="s1">getSpecialite</span><span class="s2">().</span><span class="s1">equals</span><span class="s2">(</span><span class="s1">type</span><span class="s2">)) {</span>
+                <span class="s0">assert </span><span class="s1">type </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">;</span>
+                <span class="s1">Ouvrier nouveau </span><span class="s2">= </span><span class="s1">createOuvrierFromFields</span><span class="s2">(</span><span class="s1">type</span><span class="s2">, </span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">spec</span><span class="s2">);</span>
+                <span class="s1">ouvriers</span><span class="s2">.</span><span class="s1">set</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s1">nouveau</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s3">// même spécialité : on modifie l'objet existant</span>
+                <span class="s1">original</span><span class="s2">.</span><span class="s1">setNom</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">);</span>
+                <span class="s1">original</span><span class="s2">.</span><span class="s1">setMatricule</span><span class="s2">(</span><span class="s1">matricule</span><span class="s2">);</span>
+                <span class="s1">original</span><span class="s2">.</span><span class="s1">setSalaire</span><span class="s2">(</span><span class="s1">salaire</span><span class="s2">);</span>
+                <span class="s1">original</span><span class="s2">.</span><span class="s1">setDureeContrat</span><span class="s2">(</span><span class="s1">duree</span><span class="s2">);</span>
+                <span class="s1">original</span><span class="s2">.</span><span class="s1">setAttributSpecifique</span><span class="s2">(</span><span class="s1">spec</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+            <span class="s1">refreshTable</span><span class="s2">();</span>
+            <span class="s1">clearForm</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">NumberFormatException ex</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Matricule, salaire et durée doivent être des nombres valides.&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception ex</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Erreur lors de la modification : &quot; </span><span class="s2">+ </span><span class="s1">ex</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">supprimerOuvrier</span><span class="s2">() {</span>
+        <span class="s0">int </span><span class="s1">row </span><span class="s2">= </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">row </span><span class="s2">== -</span><span class="s5">1</span><span class="s2">) { </span><span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Sélectionne d'abord l'ouvrier à supprimer.&quot;</span><span class="s2">); </span><span class="s0">return</span><span class="s2">; }</span>
+        <span class="s0">int </span><span class="s1">confirm </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showConfirmDialog</span><span class="s2">(</span><span class="s1">frame</span><span class="s2">, </span><span class="s4">&quot;Confirmer suppression ?&quot;</span><span class="s2">, </span><span class="s4">&quot;Supprimer&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_NO_OPTION</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">confirm </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_OPTION</span><span class="s2">) {</span>
+            <span class="s1">ouvriers</span><span class="s2">.</span><span class="s1">remove</span><span class="s2">(</span><span class="s1">row</span><span class="s2">);</span>
+            <span class="s1">refreshTable</span><span class="s2">();</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private </span><span class="s1">Ouvrier createOuvrierFromFields</span><span class="s2">(</span><span class="s1">String type</span><span class="s2">, </span><span class="s1">String nom</span><span class="s2">, </span><span class="s0">int </span><span class="s1">matricule</span><span class="s2">, </span><span class="s0">double </span><span class="s1">salaire</span><span class="s2">, </span><span class="s0">int </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">String spec</span><span class="s2">) {</span>
+        <span class="s0">switch</span><span class="s2">(</span><span class="s1">type</span><span class="s2">) {</span>
+            <span class="s0">case </span><span class="s4">&quot;Macon&quot;</span><span class="s2">:</span>
+                <span class="s0">double </span><span class="s1">taux</span><span class="s2">;</span>
+                <span class="s0">try </span><span class="s2">{ </span><span class="s1">taux </span><span class="s2">= </span><span class="s1">Double</span><span class="s2">.</span><span class="s1">parseDouble</span><span class="s2">(</span><span class="s1">spec</span><span class="s2">); } </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception e</span><span class="s2">) { </span><span class="s1">taux </span><span class="s2">= </span><span class="s5">0</span><span class="s2">; }</span>
+                <span class="s0">return new </span><span class="s1">Macon</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">taux</span><span class="s2">);</span>
+            <span class="s0">case </span><span class="s4">&quot;Menuisier&quot;</span><span class="s2">:</span>
+                <span class="s0">return new </span><span class="s1">Menuisier</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">spec</span><span class="s2">);</span>
+            <span class="s0">case </span><span class="s4">&quot;Electricien&quot;</span><span class="s2">:</span>
+                <span class="s0">return new </span><span class="s1">Electricien</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">spec</span><span class="s2">);</span>
+            <span class="s0">case </span><span class="s4">&quot;Plombier&quot;</span><span class="s2">:</span>
+                <span class="s0">return new </span><span class="s1">Plombier</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s1">spec</span><span class="s2">);</span>
+            <span class="s0">default</span><span class="s2">:</span>
+                <span class="s0">return new </span><span class="s1">Macon</span><span class="s2">(</span><span class="s1">nom</span><span class="s2">, </span><span class="s1">matricule</span><span class="s2">, </span><span class="s1">salaire</span><span class="s2">, </span><span class="s1">duree</span><span class="s2">, </span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">rechercher</span><span class="s2">() {</span>
+        <span class="s1">String texte </span><span class="s2">= </span><span class="s1">tfRecherche</span><span class="s2">.</span><span class="s1">getText</span><span class="s2">().</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">toLowerCase</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">texte</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) { </span><span class="s1">refreshTable</span><span class="s2">(); </span><span class="s0">return</span><span class="s2">; }</span>
+
+        <span class="s1">DefaultTableModel model </span><span class="s2">= (</span><span class="s1">DefaultTableModel</span><span class="s2">) </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getModel</span><span class="s2">();</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s1">Ouvrier o </span><span class="s2">: </span><span class="s1">ouvriers</span><span class="s2">) {</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">String</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">()).</span><span class="s1">contains</span><span class="s2">(</span><span class="s1">texte</span><span class="s2">) || </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getNom</span><span class="s2">().</span><span class="s1">toLowerCase</span><span class="s2">().</span><span class="s1">contains</span><span class="s2">(</span><span class="s1">texte</span><span class="s2">)) {</span>
+                <span class="s1">model</span><span class="s2">.</span><span class="s1">addRow</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Object</span><span class="s2">[] {</span>
+                    <span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getNom</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSpecialite</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSalaire</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getDureeContrat</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getAttributSpecifique</span><span class="s2">()</span>
+                <span class="s2">});</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">remplirFormDepuisSelection</span><span class="s2">() {</span>
+        <span class="s0">int </span><span class="s1">row </span><span class="s2">= </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getSelectedRow</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">row </span><span class="s2">== -</span><span class="s5">1</span><span class="s2">) </span><span class="s0">return</span><span class="s2">;</span>
+        <span class="s1">Ouvrier o </span><span class="s2">= </span><span class="s1">ouvriers</span><span class="s2">.</span><span class="s1">get</span><span class="s2">(</span><span class="s1">row</span><span class="s2">);</span>
+        <span class="s1">tfNom</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getNom</span><span class="s2">());</span>
+        <span class="s1">tfMatricule</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">String</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">()));</span>
+        <span class="s1">tfSalaire</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">String</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSalaire</span><span class="s2">()));</span>
+        <span class="s1">tfDureeContrat</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">String</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getDureeContrat</span><span class="s2">()));</span>
+        <span class="s1">cbType</span><span class="s2">.</span><span class="s1">setSelectedItem</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSpecialite</span><span class="s2">());</span>
+        <span class="s1">tfSpecifique</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s1">o</span><span class="s2">.</span><span class="s1">getAttributSpecifique</span><span class="s2">());</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">clearForm</span><span class="s2">() {</span>
+        <span class="s1">tfNom</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">tfMatricule</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">tfSalaire</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">tfDureeContrat</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">tfSpecifique</span><span class="s2">.</span><span class="s1">setText</span><span class="s2">(</span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+        <span class="s1">cbType</span><span class="s2">.</span><span class="s1">setSelectedIndex</span><span class="s2">(</span><span class="s5">0</span><span class="s2">);</span>
+    <span class="s2">}</span>
+
+    <span class="s0">private void </span><span class="s1">refreshTable</span><span class="s2">() {</span>
+        <span class="s1">DefaultTableModel model </span><span class="s2">= (</span><span class="s1">DefaultTableModel</span><span class="s2">) </span><span class="s1">table</span><span class="s2">.</span><span class="s1">getModel</span><span class="s2">();</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">setRowCount</span><span class="s2">(</span><span class="s5">0</span><span class="s2">);</span>
+        <span class="s0">for </span><span class="s2">(</span><span class="s1">Ouvrier o </span><span class="s2">: </span><span class="s1">ouvriers</span><span class="s2">) {</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addRow</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Object</span><span class="s2">[] {</span>
+                <span class="s1">o</span><span class="s2">.</span><span class="s1">getMatricule</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getNom</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSpecialite</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getSalaire</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getDureeContrat</span><span class="s2">(), </span><span class="s1">o</span><span class="s2">.</span><span class="s1">getAttributSpecifique</span><span class="s2">()</span>
+            <span class="s2">});</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">/* ========================= 
+       PERSISTENCE (fichier) 
+       ========================= */</span>
+
+    <span class="s0">private void </span><span class="s1">saveToFile</span><span class="s2">() {</span>
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">ObjectOutputStream oos </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ObjectOutputStream</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FileOutputStream</span><span class="s2">(</span><span class="s1">STORAGE_FILE</span><span class="s2">))) {</span>
+            <span class="s1">oos</span><span class="s2">.</span><span class="s1">writeObject</span><span class="s2">(</span><span class="s1">ouvriers</span><span class="s2">);</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s1">frame</span><span class="s2">, </span><span class="s4">&quot;Sauvegarde réussie dans &quot; </span><span class="s2">+ </span><span class="s1">STORAGE_FILE</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IOException e</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Erreur sauvegarde : &quot; </span><span class="s2">+ </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@SuppressWarnings</span><span class="s2">(</span><span class="s4">&quot;unchecked&quot;</span><span class="s2">)</span>
+    <span class="s0">private void </span><span class="s1">loadFromFile</span><span class="s2">() {</span>
+        <span class="s1">File f </span><span class="s2">= </span><span class="s0">new </span><span class="s1">File</span><span class="s2">(</span><span class="s1">STORAGE_FILE</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">f</span><span class="s2">.</span><span class="s1">exists</span><span class="s2">()) </span><span class="s0">return</span><span class="s2">;</span>
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">ObjectInputStream ois </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ObjectInputStream</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FileInputStream</span><span class="s2">(</span><span class="s1">f</span><span class="s2">))) {</span>
+            <span class="s1">Object obj </span><span class="s2">= </span><span class="s1">ois</span><span class="s2">.</span><span class="s1">readObject</span><span class="s2">();</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">obj </span><span class="s0">instanceof </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">) {</span>
+                <span class="s1">ouvriers </span><span class="s2">= (</span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Ouvrier</span><span class="s2">&gt;) </span><span class="s1">obj</span><span class="s2">;</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception e</span><span class="s2">) {</span>
+            <span class="s1">showError</span><span class="s2">(</span><span class="s4">&quot;Erreur chargement : &quot; </span><span class="s2">+ </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+            <span class="s1">ouvriers </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ArrayList</span><span class="s2">&lt;&gt;();</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">/* =========================== 
+       UTILITAIRES 
+       =========================== */</span>
+
+    <span class="s0">private void </span><span class="s1">showError</span><span class="s2">(</span><span class="s1">String msg</span><span class="s2">) {</span>
+        <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s1">frame</span><span class="s2">, </span><span class="s1">msg</span><span class="s2">, </span><span class="s4">&quot;Erreur&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">);</span>
+    <span class="s2">}</span>
+
+    <span class="s3">/* ==================== 
+       MAIN 
+       ==================== */</span>
+
+    <span class="s0">static void </span><span class="s1">main</span><span class="s2">() {</span>
+        <span class="s3">// Pour look and feel natif (optionnel)</span>
+        <span class="s0">try </span><span class="s2">{ </span><span class="s1">UIManager</span><span class="s2">.</span><span class="s1">setLookAndFeel</span><span class="s2">(</span><span class="s1">UIManager</span><span class="s2">.</span><span class="s1">getSystemLookAndFeelClassName</span><span class="s2">()); }</span>
+        <span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception ignored</span><span class="s2">) {}</span>
+
+        <span class="s1">SwingUtilities</span><span class="s2">.</span><span class="s1">invokeLater</span><span class="s2">(</span><span class="s1">GestionOuvriers::</span><span class="s0">new</span><span class="s2">);</span>
+    <span class="s2">}</span>
+<span class="s2">}</span>
+</pre>
+</body>
+</html>
