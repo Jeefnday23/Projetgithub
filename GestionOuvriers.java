@@ -22,7 +22,8 @@ public class GestionOuvriers {
     private JComboBox<String> cbType;
     private JTextField tfRecherche;
 
-    public GestionOuvriers() {
+    public
+    GestionOuvriers() {
         ouvriers = new ArrayList<>();
         createAndShowGUI();
         loadFromFile(); // charge automatiquement si le fichier existe
