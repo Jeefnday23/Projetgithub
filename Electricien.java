@@ -18,4 +18,3 @@ class Electricien extends Ouvrier {
     @Override
     public void setAttributSpecifique(String value) { this.niveauTension = value; }
 }
-    pà)fkos
